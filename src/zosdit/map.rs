@@ -450,13 +450,47 @@ where
 
 			let cut_result = cut_interval(&key, &interval);
 
+			// a singular leftover piece can be the same as the singular
+			// interval next to it, then its values must join that entry
+			// so that no key is in the map twice
 			if let Some(before_cut) = cut_result.before_cut {
-				cursor.insert_before(K::from(before_cut), value_store.clone());
 				self.len += value_store.len();
+
+				cursor.move_prev();
+				match cursor.key_value_mut() {
+					Some((previous, previous_store))
+						if previous.start() == before_cut.start()
+							&& previous.end() == before_cut.end() =>
+					{
+						previous_store.extend(value_store.iter().cloned());
+						cursor.move_next();
+					}
+					_ => {
+						cursor.move_next();
+						cursor.insert_before(
+							K::from(before_cut),
+							value_store.clone(),
+						);
+					}
+				}
 			}
 			if let Some(after_cut) = cut_result.after_cut {
 				self.len += value_store.len();
-				cursor.insert_before(K::from(after_cut), value_store.clone());
+
+				match cursor.key_value_mut() {
+					Some((next, next_store))
+						if next.start() == after_cut.start()
+							&& next.end() == after_cut.end() =>
+					{
+						next_store.insert_many(0, value_store.iter().cloned());
+					}
+					_ => {
+						cursor.insert_before(
+							K::from(after_cut),
+							value_store.clone(),
+						);
+					}
+				}
 			}
 
 			self.len -= value_store.len();
@@ -859,6 +893,48 @@ mod tests {
 			map.iter().collect::<Vec<_>>(),
 			vec![(&ii(2, 3), &-1), (&ii(9, 9), &-2)]
 		);
+	}
+
+	#[test]
+	fn cut_leaves_singular_before_same_singular_tests() {
+		let mut map = ZosditMap::new();
+
+		map.insert_strict_back(ii(3_u8, 3), -1_i8).unwrap();
+		map.insert_strict_back(ii(3_u8, 5), -2_i8).unwrap();
+
+		let cut = map.cut(ii(4, 7));
+		assert_eq!(cut.collect::<Vec<_>>(), vec![(ii(4, 5), -2)]);
+		assert_eq!(map.len(), 2);
+
+		map.insert_strict_back(ii(3, 3), -3).unwrap();
+
+		assert_eq!(map.len(), 3);
+		assert_eq!(
+			map.iter().collect::<Vec<_>>(),
+			vec![(&ii(3, 3), &-1), (&ii(3, 3), &-2), (&ii(3, 3), &-3)]
+		);
+		assert_eq!(map.get_last_value_at_point(&3), Some(&-3));
+	}
+
+	#[test]
+	fn cut_leaves_singular_after_same_singular_tests() {
+		let mut map = ZosditMap::new();
+
+		map.insert_strict_back(ii(3_u8, 5), -1_i8).unwrap();
+		map.insert_strict_back(ii(5_u8, 5), -2_i8).unwrap();
+
+		let cut = map.cut(ii(1, 4));
+		assert_eq!(cut.collect::<Vec<_>>(), vec![(ii(3, 4), -1)]);
+		assert_eq!(map.len(), 2);
+
+		map.insert_strict_back(ii(5, 5), -3).unwrap();
+
+		assert_eq!(map.len(), 3);
+		assert_eq!(
+			map.iter().collect::<Vec<_>>(),
+			vec![(&ii(5, 5), &-1), (&ii(5, 5), &-2), (&ii(5, 5), &-3)]
+		);
+		assert_eq!(map.get_last_value_at_point(&5), Some(&-3));
 	}
 
 	#[test]
