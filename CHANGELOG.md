@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## Fixed
+
+- `ZosditMap::cut()` no longer leaves the same singular interval in the map
+  twice when a cut leaves a singular piece next to an equal singular interval.
+
 ## 0.10.2 - 2026-11-26
 
 ## Fixed
