@@ -1394,11 +1394,58 @@ impl<I, K, V> NoditMap<I, K, V> {
 		self.inner.last_key_value()
 	}
 
-	/// TODO
+	/// Returns the last entry in the map for in-place manipulation.
+	///
+	/// The key of this entry is the maximum interval in the map.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ie;
+	/// use nodit::NoditMap;
+	///
+	/// let mut map = NoditMap::from_slice_strict([
+	/// 	(ie(1, 4), false),
+	/// 	(ie(4, 8), true),
+	/// 	(ie(8, 100), false),
+	/// ])
+	/// .unwrap();
+	///
+	/// if let Some(mut entry) = map.last_entry() {
+	/// 	assert_eq!(entry.key(), &ie(8, 100));
+	/// 	*entry.get_mut() = true;
+	/// 	assert_eq!(entry.remove_entry(), (ie(8, 100), true));
+	/// }
+	/// assert_eq!(map.last_key_value(), Some((&ie(4, 8), &true)));
+	/// ```
 	pub fn last_entry(
 		&mut self,
 	) -> Option<btree_monstrousity::btree_map::OccupiedEntry<'_, K, V>> {
 		self.inner.last_entry()
+	}
+
+	/// Removes and returns the last entry in the map, if any.
+	///
+	/// The key of this entry is the maximum interval in the map.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ie;
+	/// use nodit::NoditMap;
+	///
+	/// let mut map = NoditMap::from_slice_strict([
+	/// 	(ie(1, 4), false),
+	/// 	(ie(4, 8), true),
+	/// 	(ie(8, 100), false),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_last(), Some((ie(8, 100), false)));
+	/// assert_eq!(map.pop_last(), Some((ie(4, 8), true)));
+	/// assert_eq!(map.pop_last(), Some((ie(1, 4), false)));
+	/// assert_eq!(map.pop_last(), None);
+	/// ```
+	pub fn pop_last(&mut self) -> Option<(K, V)> {
+		self.inner.pop_last()
 	}
 }
 
