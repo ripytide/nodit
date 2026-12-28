@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## Added
+
+- Added `NoditMap::pop_last()` to remove and return the last entry in the map.
+
 ## 0.10.3 - 2026-12-28
 
 ## Fixed
