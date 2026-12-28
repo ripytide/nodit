@@ -1612,11 +1612,11 @@ mod tests {
 		for overlap_interval in all_valid_test_bounds() {
 			for inside_interval in all_valid_test_bounds() {
 				let mut map = NoditMap::new();
-				map.insert_strict(inside_interval.clone(), ()).unwrap();
+				map.insert_strict(inside_interval, ()).unwrap();
 
 				let mut expected_overlapping = Vec::new();
 				if overlap_interval.overlaps(&inside_interval) {
-					expected_overlapping.push(inside_interval.clone());
+					expected_overlapping.push(inside_interval);
 				}
 
 				let overlapping = map
@@ -1641,15 +1641,15 @@ mod tests {
 				all_non_overlapping_test_bound_entries()
 			{
 				let mut map = NoditMap::new();
-				map.insert_strict(inside_interval1.clone(), ()).unwrap();
-				map.insert_strict(inside_interval2.clone(), ()).unwrap();
+				map.insert_strict(inside_interval1, ()).unwrap();
+				map.insert_strict(inside_interval2, ()).unwrap();
 
 				let mut expected_overlapping = Vec::new();
 				if overlap_interval.overlaps(&inside_interval1.clone()) {
-					expected_overlapping.push(inside_interval1.clone());
+					expected_overlapping.push(inside_interval1);
 				}
 				if overlap_interval.overlaps(&inside_interval2.clone()) {
-					expected_overlapping.push(inside_interval2.clone());
+					expected_overlapping.push(inside_interval2);
 				}
 				//make our expected_overlapping the correct order
 				if expected_overlapping.len() > 1
@@ -2151,15 +2151,15 @@ mod tests {
 					}
 
 					let invariant = match (base_contains, cut_contains) {
-						(false, _) => !con(b.clone(), x) && !con(i.clone(), x) && !con(a.clone(), x),
+						(false, _) => !con(*b, x) && !con(*i, x) && !con(*a, x),
 						(true, false) => {
 							if on_left {
-								con(b.clone(), x) && !con(i.clone(), x) && !con(a.clone(), x)
+								con(*b, x) && !con(*i, x) && !con(*a, x)
 							} else {
-								!con(b.clone(), x) && !con(i.clone(), x) && con(a.clone(), x)
+								!con(*b, x) && !con(*i, x) && con(*a, x)
 							}
 						}
-						(true, true) => !con(b.clone(), x) && con(i.clone(), x) && !con(a.clone(), x),
+						(true, true) => !con(*b, x) && con(*i, x) && !con(*a, x),
 					};
 
 					if !invariant {
@@ -2240,7 +2240,7 @@ mod tests {
 		for test_bounds1 in all_valid_test_bounds() {
 			for test_bounds2 in all_valid_test_bounds() {
 				if !test_bounds1.overlaps(&test_bounds2) {
-					output.push((test_bounds1.clone(), test_bounds2));
+					output.push((test_bounds1, test_bounds2));
 				}
 			}
 		}
