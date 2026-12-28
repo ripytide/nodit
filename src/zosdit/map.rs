@@ -21,7 +21,7 @@ use crate::utils::{
 use crate::NoditMap;
 use crate::{IntervalType, PointType};
 
-type ValueStore<V> = SmallVec<[V; 2]>;
+type ValueStore<V> = SmallVec<V, 2>;
 
 /// A Zero Overlap Sequential Discrete Interval Tree Map Data-Structure based off [`BTreeMap`] and
 /// [`SmallVec`]
@@ -482,7 +482,7 @@ where
 						if next.start() == after_cut.start()
 							&& next.end() == after_cut.end() =>
 					{
-						next_store.insert_many(0, value_store.iter().cloned());
+						next_store.splice(0..0, value_store.iter().cloned());
 					}
 					_ => {
 						cursor.insert_before(

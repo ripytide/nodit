@@ -14,15 +14,15 @@ keywords = ["data-structures", "map", "data", "library"]
 categories = ["data-structures"]
 
 [dependencies]
-serde = { version = "1.0.229", features = [
+serde = { version = "1.0.230", features = [
 	"derive",
 ], default-features = false, optional = true }
 btree_monstrousity = { version = "0.0.6", features = [
 	"btree_drain_filter",
 	"btree_cursors",
 ], default-features = false }
-itertools = { version = "0.15.0", default-features = false }
-smallvec = { version = "1.16.4", default-features = false }
+itertools = { version = "0.16.0", default-features = false }
+smallvec = { version = "2.0.0", default-features = false }
 
 [features]
 default = []
