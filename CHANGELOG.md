@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Added
 
-- Added `NoditMap::pop_last()` to remove and return the last entry in the map.
+- Added `pop_first()` and `pop_last()` to `NoditMap`, `NoditSet`, and
+  `ZosditMap` to remove and return the first or last entry.
 
 ## 0.10.3 - 2026-12-28
 

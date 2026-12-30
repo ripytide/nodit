@@ -153,6 +153,80 @@ where
 		Some((key, last_value))
 	}
 
+	/// Removes and returns the first key-value pair in the map, if any.
+	///
+	/// The key of this entry is the minimum interval in the map. If multiple
+	/// values are stored at that interval, the first value is removed and
+	/// returned.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ii;
+	/// use nodit::ZosditMap;
+	///
+	/// let mut map = ZosditMap::from_slice_strict_back([
+	/// 	(ii(0, 0), -2),
+	/// 	(ii(0, 0), -4),
+	/// 	(ii(0, 4), -8),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_first(), Some((ii(0, 0), -2)));
+	/// assert_eq!(map.pop_first(), Some((ii(0, 0), -4)));
+	/// assert_eq!(map.pop_first(), Some((ii(0, 4), -8)));
+	/// assert_eq!(map.pop_first(), None);
+	/// ```
+	pub fn pop_first(&mut self) -> Option<(K, V)> {
+		let mut entry = self.inner.first_entry()?;
+		let (key, value) = if entry.get().len() <= 1 {
+			let (key, mut value_store) = entry.remove_entry();
+			(key, value_store.pop()?)
+		} else {
+			let key = entry.key().clone();
+			let value = entry.get_mut().remove(0);
+			(key, value)
+		};
+		self.len -= 1;
+		Some((key, value))
+	}
+
+	/// Removes and returns the last key-value pair in the map, if any.
+	///
+	/// The key of this entry is the maximum interval in the map. If multiple
+	/// values are stored at that interval, the last value is removed and
+	/// returned.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ii;
+	/// use nodit::ZosditMap;
+	///
+	/// let mut map = ZosditMap::from_slice_strict_back([
+	/// 	(ii(0, 4), -2),
+	/// 	(ii(4, 4), -4),
+	/// 	(ii(4, 4), -8),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_last(), Some((ii(4, 4), -8)));
+	/// assert_eq!(map.pop_last(), Some((ii(4, 4), -4)));
+	/// assert_eq!(map.pop_last(), Some((ii(0, 4), -2)));
+	/// assert_eq!(map.pop_last(), None);
+	/// ```
+	pub fn pop_last(&mut self) -> Option<(K, V)> {
+		let mut entry = self.inner.last_entry()?;
+		let (key, value) = if entry.get().len() <= 1 {
+			let (key, mut value_store) = entry.remove_entry();
+			(key, value_store.pop()?)
+		} else {
+			let key = entry.key().clone();
+			let value = entry.get_mut().pop()?;
+			(key, value)
+		};
+		self.len -= 1;
+		Some((key, value))
+	}
+
 	/// Gets the last value stored in the `SmallVec` for the interval(s)
 	/// that contain that point.
 	///
@@ -965,5 +1039,58 @@ mod tests {
 			vec![(ii(0, 0), -8), (ii(0, u8::MAX), -4)],
 			"invalid cut"
 		);
+	}
+
+	#[test]
+	fn pop_first_tests() {
+		let mut map = ZosditMap::new();
+		assert_eq!(map.pop_first(), None);
+
+		map.insert_strict_back(ii(2_u8, 2), -1_i8).unwrap();
+		map.insert_strict_back(ii(2_u8, 2), -2_i8).unwrap();
+		map.insert_strict_back(ii(2_u8, 4), -3_i8).unwrap();
+		map.insert_strict_back(ii(4_u8, 4), -4_i8).unwrap();
+		assert_eq!(map.len(), 4);
+
+		assert_eq!(map.pop_first(), Some((ii(2, 2), -1)));
+		assert_eq!(map.len(), 3);
+		assert_eq!(map.first_key_value(), Some((&ii(2, 2), &-2)));
+
+		assert_eq!(map.pop_first(), Some((ii(2, 2), -2)));
+		assert_eq!(map.len(), 2);
+		assert_eq!(map.first_key_value(), Some((&ii(2, 4), &-3)));
+
+		assert_eq!(map.pop_first(), Some((ii(2, 4), -3)));
+		assert_eq!(map.len(), 1);
+		assert_eq!(map.first_key_value(), Some((&ii(4, 4), &-4)));
+
+		assert_eq!(map.pop_first(), Some((ii(4, 4), -4)));
+		assert_eq!(map.len(), 0);
+		assert!(map.is_empty());
+		assert_eq!(map.pop_first(), None);
+	}
+
+	#[test]
+	fn pop_last_tests() {
+		let mut map = ZosditMap::new();
+		assert_eq!(map.pop_last(), None);
+
+		map.insert_strict_back(ii(0_u8, 4), -1_i8).unwrap();
+		map.insert_strict_back(ii(4_u8, 4), -2_i8).unwrap();
+		map.insert_strict_back(ii(4_u8, 4), -3_i8).unwrap();
+		assert_eq!(map.len(), 3);
+
+		assert_eq!(map.pop_last(), Some((ii(4, 4), -3)));
+		assert_eq!(map.len(), 2);
+		assert_eq!(map.last_key_value(), Some((&ii(4, 4), &-2)));
+
+		assert_eq!(map.pop_last(), Some((ii(4, 4), -2)));
+		assert_eq!(map.len(), 1);
+		assert_eq!(map.last_key_value(), Some((&ii(0, 4), &-1)));
+
+		assert_eq!(map.pop_last(), Some((ii(0, 4), -1)));
+		assert_eq!(map.len(), 0);
+		assert!(map.is_empty());
+		assert_eq!(map.pop_last(), None);
 	}
 }

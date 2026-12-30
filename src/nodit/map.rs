@@ -1394,6 +1394,31 @@ impl<I, K, V> NoditMap<I, K, V> {
 		self.inner.last_key_value()
 	}
 
+	/// Removes and returns the first entry in the map, if any.
+	///
+	/// The key of this entry is the minimum interval in the map.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ie;
+	/// use nodit::NoditMap;
+	///
+	/// let mut map = NoditMap::from_slice_strict([
+	/// 	(ie(1, 4), false),
+	/// 	(ie(4, 8), true),
+	/// 	(ie(8, 100), false),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_first(), Some((ie(1, 4), false)));
+	/// assert_eq!(map.pop_first(), Some((ie(4, 8), true)));
+	/// assert_eq!(map.pop_first(), Some((ie(8, 100), false)));
+	/// assert_eq!(map.pop_first(), None);
+	/// ```
+	pub fn pop_first(&mut self) -> Option<(K, V)> {
+		self.inner.pop_first()
+	}
+
 	/// Removes and returns the last entry in the map, if any.
 	///
 	/// The key of this entry is the maximum interval in the map.
@@ -2236,6 +2261,22 @@ mod tests {
 		let input = Interval { start: 5, end: 10 };
 		assert_eq!(input.translate(3), Interval { start: 8, end: 13 });
 		assert_eq!(input.translate(-2), Interval { start: 3, end: 8 });
+	}
+
+	#[test]
+	fn pop_first_and_pop_last_tests() {
+		let mut empty: NoditMap<i8, Interval<i8>, bool> = NoditMap::new();
+		assert_eq!(empty.pop_first(), None);
+		assert_eq!(empty.pop_last(), None);
+
+		let mut map = basic();
+		assert_eq!(map.pop_first(), Some((ui(4), false)));
+		assert_eq!(map.pop_last(), Some((ie(14, 16), true)));
+		assert_eq!(map.pop_first(), Some((ee(5, 7), true)));
+		assert_eq!(map.pop_last(), Some((ii(7, 7), false)));
+		assert_eq!(map.pop_first(), None);
+		assert_eq!(map.pop_last(), None);
+		assert!(map.is_empty());
 	}
 
 	// Test Helper Functions
