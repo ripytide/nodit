@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.11.0 - 2027-01-01
+
 ## Added
 
 - Added `pop_first()` and `pop_last()` to `NoditMap`, `NoditSet`, and
