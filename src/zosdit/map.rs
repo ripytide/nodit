@@ -101,7 +101,7 @@ where
 		self.len == 0
 	}
 
-	/// Returns the first key-value pair in the map.
+	/// Returns the first entry in the map.
 	///
 	/// # Examples
 	/// ```
@@ -127,7 +127,7 @@ where
 		Some((key, first_value))
 	}
 
-	/// Returns the last key-value pair in the map.
+	/// Returns the last entry in the map.
 	///
 	/// # Examples
 	/// ```
@@ -153,7 +153,7 @@ where
 		Some((key, last_value))
 	}
 
-	/// Removes and returns the first key-value pair in the map, if any.
+	/// Removes and returns the first entry in the map, if any.
 	///
 	/// The key of this entry is the minimum interval in the map. If multiple
 	/// values are stored at that interval, the first value is removed and
@@ -190,7 +190,7 @@ where
 		Some((key, value))
 	}
 
-	/// Removes and returns the last key-value pair in the map, if any.
+	/// Removes and returns the last entry in the map, if any.
 	///
 	/// The key of this entry is the maximum interval in the map. If multiple
 	/// values are stored at that interval, the last value is removed and
