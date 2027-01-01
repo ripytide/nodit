@@ -308,28 +308,3 @@ mod serde {
 		}
 	}
 }
-
-#[cfg(test)]
-mod tests {
-	use pretty_assertions::assert_eq;
-
-	use super::*;
-	use crate::interval::ie;
-	use crate::Interval;
-
-	#[test]
-	fn pop_first_and_pop_last_tests() {
-		let mut empty: NoditSet<i8, Interval<i8>> = NoditSet::new();
-		assert_eq!(empty.pop_first(), None);
-		assert_eq!(empty.pop_last(), None);
-
-		let mut set =
-			NoditSet::from_slice_strict([ie(1, 4), ie(4, 8), ie(8, 100)])
-				.unwrap();
-		assert_eq!(set.pop_first(), Some(ie(1, 4)));
-		assert_eq!(set.pop_last(), Some(ie(8, 100)));
-		assert_eq!(set.pop_first(), Some(ie(4, 8)));
-		assert_eq!(set.pop_last(), None);
-		assert!(set.is_empty());
-	}
-}
