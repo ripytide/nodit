@@ -40,7 +40,7 @@ where
 	pub fn overlapping<Q>(
 		&self,
 		interval: &Q,
-	) -> impl DoubleEndedIterator<Item = &K>
+	) -> impl DoubleEndedIterator<Item = &K> + use<'_, I, K, Q>
 	where
 		Q: IntervalType<I>,
 	{
@@ -60,7 +60,7 @@ where
 	pub fn remove_overlapping<Q>(
 		&mut self,
 		interval: &Q,
-	) -> impl Iterator<Item = K>
+	) -> impl Iterator<Item = K> + use<I, K, Q>
 	where
 		Q: IntervalType<I>,
 	{
@@ -68,29 +68,32 @@ where
 	}
 
 	/// See [`NoditMap::cut()`] for more details.
-	pub fn cut<Q>(&mut self, interval: &Q) -> impl Iterator<Item = K>
+	pub fn cut<Q>(
+		&mut self,
+		interval: &Q,
+	) -> impl Iterator<Item = K> + use<I, K, Q>
 	where
 		Q: IntervalType<I>,
 	{
 		self.inner.cut(interval).map(first)
 	}
 	/// See [`NoditMap::gaps_untrimmed()`] for more details.
-	pub fn gaps_untrimmed<'a, Q>(
-		&'a self,
+	pub fn gaps_untrimmed<Q>(
+		&self,
 		interval: &Q,
-	) -> impl Iterator<Item = K> + 'a
+	) -> impl Iterator<Item = K> + use<'_, I, K, Q>
 	where
-		Q: IntervalType<I> + 'a,
+		Q: IntervalType<I>,
 	{
 		self.inner.gaps_untrimmed(interval)
 	}
 	/// See [`NoditMap::gaps_trimmed()`] for more details.
-	pub fn gaps_trimmed<'a, Q>(
-		&'a self,
+	pub fn gaps_trimmed<Q>(
+		&self,
 		interval: &Q,
-	) -> impl Iterator<Item = K> + 'a
+	) -> impl Iterator<Item = K> + use<'_, I, K, Q>
 	where
-		Q: IntervalType<I> + 'a,
+		Q: IntervalType<I>,
 	{
 		self.inner.gaps_trimmed(interval)
 	}
@@ -125,7 +128,10 @@ where
 			.insert_merge_touching_or_overlapping(interval, ())
 	}
 	/// See [`NoditMap::insert_overwrite()`] for more details.
-	pub fn insert_overwrite(&mut self, interval: K) -> impl Iterator<Item = K> {
+	pub fn insert_overwrite(
+		&mut self,
+		interval: K,
+	) -> impl Iterator<Item = K> + use<I, K> {
 		self.inner.insert_overwrite(interval, ()).map(first)
 	}
 	/// See [`NoditMap::from_slice_strict()`] for more details.

@@ -1,7 +1,8 @@
 [package]
 name = "nodit"
 version = "0.10.3"
-edition = "2021"
+edition = "2024"
+rust-version = "1.100"
 description = """
 This crate provides Discrete Interval Tree Data-Structures, which are based
 off BTreeMap.

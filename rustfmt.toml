@@ -1,5 +1,4 @@
-edition="2021"
-version = "Two"
+edition="2024"
 hard_tabs=true
 imports_granularity="Module"
 group_imports="StdExternalCrate"

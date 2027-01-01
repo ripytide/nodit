@@ -218,14 +218,18 @@ where
 		}
 	}
 }
-pub(crate) fn overlapping_comp<I, K>(point: &I) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
+pub(crate) fn overlapping_comp<I, K>(
+	point: &I,
+) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
 where
 	I: PointType,
 	K: IntervalType<I>,
 {
 	move |inner_interval: &K| cmp_point_with_interval(point, inner_interval)
 }
-pub(crate) fn touching_start_comp<I, K>(start: &I) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
+pub(crate) fn touching_start_comp<I, K>(
+	start: &I,
+) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
 where
 	I: PointType,
 	K: IntervalType<I>,
@@ -235,7 +239,9 @@ where
 		None => Ordering::Less,
 	}
 }
-pub(crate) fn touching_end_comp<I, K>(end: &I) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
+pub(crate) fn touching_end_comp<I, K>(
+	end: &I,
+) -> impl FnMut(&K) -> Ordering + use<'_, I, K>
 where
 	I: PointType,
 	K: IntervalType<I>,

@@ -30,8 +30,8 @@ use crate::{DiscreteFinite, InclusiveInterval, Interval};
 ///
 /// # Examples
 /// ```
-/// use nodit::interval::ie;
 /// use nodit::NoditMap;
+/// use nodit::interval::ie;
 ///
 /// // Make a map of intervals to booleans
 /// let mut map = NoditMap::from_slice_strict([
@@ -100,8 +100,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::NoditMap;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// let mut map = NoditMap::new();
 	///
@@ -133,8 +133,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -153,7 +153,7 @@ where
 	pub fn overlapping<Q>(
 		&self,
 		interval: &Q,
-	) -> impl DoubleEndedIterator<Item = (&K, &V)>
+	) -> impl DoubleEndedIterator<Item = (&K, &V)> + use<'_, I, K, V, Q>
 	where
 		Q: IntervalType<I>,
 	{
@@ -178,8 +178,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -218,8 +218,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -243,8 +243,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	/// let mut map =
 	/// 	NoditMap::from_slice_strict([(ie(1, 4), false)]).unwrap();
 	///
@@ -263,8 +263,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -289,8 +289,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, iu};
 	/// use nodit::NoditMap;
+	/// use nodit::interval::{ie, iu};
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -303,7 +303,10 @@ where
 	/// 	map.get_key_value_at_point(&3),
 	/// 	Ok((&ie(1, 4), &false))
 	/// );
-	/// assert_eq!(map.get_key_value_at_point(&5), Ok((&ie(4, 6), &true)));
+	/// assert_eq!(
+	/// 	map.get_key_value_at_point(&5),
+	/// 	Ok((&ie(4, 6), &true))
+	/// );
 	/// assert_eq!(map.get_key_value_at_point(&7), Err(ie(6, 8)));
 	/// assert_eq!(map.get_key_value_at_point(&101), Err(iu(100)));
 	/// ```
@@ -342,8 +345,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -367,7 +370,7 @@ where
 	pub fn remove_overlapping<Q>(
 		&mut self,
 		interval: &Q,
-	) -> impl Iterator<Item = (K, V)>
+	) -> impl Iterator<Item = (K, V)> + use<I, K, V, Q>
 	where
 		Q: IntervalType<I>,
 	{
@@ -406,8 +409,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::NoditMap;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// let mut base = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -428,7 +431,10 @@ where
 	/// );
 	/// assert_eq!(base, after_cut);
 	/// ```
-	pub fn cut<Q>(&mut self, interval: &Q) -> impl Iterator<Item = (K, V)>
+	pub fn cut<Q>(
+		&mut self,
+		interval: &Q,
+	) -> impl Iterator<Item = (K, V)> + use<I, K, V, Q>
 	where
 		Q: IntervalType<I>,
 		V: Clone,
@@ -478,8 +484,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii, iu};
 	/// use nodit::NoditMap;
+	/// use nodit::interval::{ie, ii, iu};
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 3), false),
@@ -495,12 +501,12 @@ where
 	/// 	[ie(3, 5), ie(7, 9), iu(100)]
 	/// );
 	/// ```
-	pub fn gaps_untrimmed<'a, Q>(
-		&'a self,
+	pub fn gaps_untrimmed<Q>(
+		&self,
 		interval: &Q,
-	) -> impl Iterator<Item = K> + 'a
+	) -> impl Iterator<Item = K> + use<'_, I, K, V, Q>
 	where
-		Q: IntervalType<I> + 'a,
+		Q: IntervalType<I>,
 	{
 		invalid_interval_panic(interval);
 
@@ -566,8 +572,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii, iu};
 	/// use nodit::NoditMap;
+	/// use nodit::interval::{ie, ii, iu};
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 3), false),
@@ -583,12 +589,12 @@ where
 	/// 	[ie(4, 5), ie(7, 9), ii(100, 120)]
 	/// );
 	/// ```
-	pub fn gaps_trimmed<'a, Q>(
-		&'a self,
+	pub fn gaps_trimmed<Q>(
+		&self,
 		interval: &Q,
-	) -> impl Iterator<Item = K> + 'a
+	) -> impl Iterator<Item = K> + use<'_, I, K, V, Q>
 	where
-		Q: IntervalType<I> + 'a,
+		Q: IntervalType<I>,
 	{
 		invalid_interval_panic(interval);
 
@@ -662,8 +668,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 3), false),
@@ -1152,8 +1158,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map =
 	/// 	NoditMap::from_slice_strict([(ie(2, 8), false)]).unwrap();
@@ -1169,7 +1175,7 @@ where
 		&mut self,
 		interval: K,
 		value: V,
-	) -> impl Iterator<Item = (K, V)>
+	) -> impl Iterator<Item = (K, V)> + use<I, K, V>
 	where
 		V: Clone,
 	{
@@ -1195,8 +1201,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1225,8 +1231,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let slice =
 	/// 	[(ie(1, 4), false), (ie(4, 8), true), (ie(8, 100), false)];
@@ -1266,8 +1272,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::new();
 	///
@@ -1284,8 +1290,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::new();
 	///
@@ -1302,8 +1308,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1328,8 +1334,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1356,8 +1362,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1400,8 +1406,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1425,8 +1431,8 @@ impl<I, K, V> NoditMap<I, K, V> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::NoditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let mut map = NoditMap::from_slice_strict([
 	/// 	(ie(1, 4), false),
@@ -1574,6 +1580,7 @@ mod tests {
 	use pretty_assertions::assert_eq;
 
 	use super::*;
+	use crate::NoditSet;
 	use crate::interval::{ee, ei, ie, ii, iu, ue, ui, uu};
 	use crate::utils::{Config, CutResult, config, contains_point};
 
@@ -1622,13 +1629,18 @@ mod tests {
 			Err(OverlapError { value: true }),
 			basic_slice(),
 		);
-		assert_insert_strict(basic(), (ei(4, 5), true), Ok(()), [
-			(ui(4), false),
+		assert_insert_strict(
+			basic(),
 			(ei(4, 5), true),
-			(ee(5, 7), true),
-			(ii(7, 7), false),
-			(ie(14, 16), true),
-		]);
+			Ok(()),
+			[
+				(ui(4), false),
+				(ei(4, 5), true),
+				(ee(5, 7), true),
+				(ii(7, 7), false),
+				(ie(14, 16), true),
+			],
+		);
 	}
 	fn assert_insert_strict<const N: usize>(
 		mut before: NoditMap<i8, Interval<i8>, bool>,
@@ -1761,14 +1773,49 @@ mod tests {
 		assert_eq!(before, NoditMap::from_slice_strict(after).unwrap())
 	}
 
+	/// The returned iterators must not borrow the `interval` argument,
+	/// and those yielding owned items must not borrow the map either.
+	/// This is checked by this test compiling.
+	#[test]
+	fn returned_iterators_do_not_over_capture() {
+		let mut map = basic();
+		let overlapping = map.overlapping(&ii(5, 8));
+		let untrimmed = map.gaps_untrimmed(&ii(5, 8));
+		let trimmed = map.gaps_trimmed(&ii(5, 8));
+		drop((overlapping, untrimmed, trimmed));
+
+		let removed = map.remove_overlapping(&ii(5, 8));
+		let cut = map.cut(&ii(5, 8));
+		let overwritten = map.insert_overwrite(ii(5, 8), true);
+		assert!(!map.is_empty());
+		drop((removed, cut, overwritten));
+
+		let mut set = NoditSet::<i8, Interval<i8>>::new();
+		let overlapping = set.overlapping(&ii(5, 8));
+		let untrimmed = set.gaps_untrimmed(&ii(5, 8));
+		let trimmed = set.gaps_trimmed(&ii(5, 8));
+		drop((overlapping, untrimmed, trimmed));
+
+		let removed = set.remove_overlapping(&ii(5, 8));
+		let cut = set.cut(&ii(5, 8));
+		let overwritten = set.insert_overwrite(ii(5, 8));
+		assert!(!set.is_empty());
+		drop((removed, cut, overwritten));
+	}
+
 	#[test]
 	fn cut_tests() {
-		assert_cut(basic(), ii(50, 60), [], [
-			(ui(4), false),
-			(ee(5, 7), true),
-			(ii(7, 7), false),
-			(ie(14, 16), true),
-		]);
+		assert_cut(
+			basic(),
+			ii(50, 60),
+			[],
+			[
+				(ui(4), false),
+				(ee(5, 7), true),
+				(ii(7, 7), false),
+				(ie(14, 16), true),
+			],
+		);
 		assert_cut(
 			basic(),
 			uu(),
@@ -1780,10 +1827,12 @@ mod tests {
 			],
 			[],
 		);
-		assert_cut(basic(), ui(6), [(ui(4), false), (ei(5, 6), true)], [
-			(ii(7, 7), false),
-			(ie(14, 16), true),
-		]);
+		assert_cut(
+			basic(),
+			ui(6),
+			[(ui(4), false), (ei(5, 6), true)],
+			[(ii(7, 7), false), (ie(14, 16), true)],
+		);
 		assert_cut(
 			basic(),
 			iu(6),
@@ -1806,11 +1855,11 @@ mod tests {
 		assert_gaps_untrimmed(basic(), ii(50, 60), [iu(16)]);
 		assert_gaps_untrimmed(basic(), iu(50), [iu(16)]);
 		assert_gaps_untrimmed(basic(), ee(3, 16), [ei(4, 5), ee(7, 14)]);
-		assert_gaps_untrimmed(basic(), ei(3, 16), [
-			ei(4, 5),
-			ee(7, 14),
-			iu(16),
-		]);
+		assert_gaps_untrimmed(
+			basic(),
+			ei(3, 16),
+			[ei(4, 5), ee(7, 14), iu(16)],
+		);
 		assert_gaps_untrimmed(basic(), ue(5), []);
 		assert_gaps_untrimmed(basic(), ui(3), []);
 		assert_gaps_untrimmed(basic(), ii(5, 5), [ii(5, 5)]);
@@ -1818,11 +1867,11 @@ mod tests {
 		assert_gaps_untrimmed(basic(), ii(7, 7), []);
 		assert_gaps_untrimmed(basic(), ii(8, 8), [ii(8, 13)]);
 
-		assert_gaps_untrimmed(basic(), ii(i8::MIN, i8::MAX), [
-			ei(4, 5),
-			ee(7, 14),
-			ii(16, i8::MAX),
-		]);
+		assert_gaps_untrimmed(
+			basic(),
+			ii(i8::MIN, i8::MAX),
+			[ei(4, 5), ee(7, 14), ii(16, i8::MAX)],
+		);
 		assert_eq!(
 			NoditMap::from_slice_strict([(ii(i8::MIN, i8::MAX), false)])
 				.unwrap()
@@ -1844,11 +1893,11 @@ mod tests {
 		assert_gaps_trimmed(basic(), ii(50, 60), [ii(50, 60)]);
 		assert_gaps_trimmed(basic(), iu(50), [iu(50)]);
 		assert_gaps_trimmed(basic(), ee(3, 16), [ei(4, 5), ee(7, 14)]);
-		assert_gaps_trimmed(basic(), ei(3, 16), [
-			ei(4, 5),
-			ee(7, 14),
-			ii(16, 16),
-		]);
+		assert_gaps_trimmed(
+			basic(),
+			ei(3, 16),
+			[ei(4, 5), ee(7, 14), ii(16, 16)],
+		);
 		assert_gaps_trimmed(basic(), ue(5), []);
 		assert_gaps_trimmed(basic(), ui(3), []);
 		assert_gaps_trimmed(basic(), ii(5, 5), [ii(5, 5)]);
@@ -1856,11 +1905,11 @@ mod tests {
 		assert_gaps_trimmed(basic(), ii(7, 7), []);
 		assert_gaps_trimmed(basic(), ii(8, 8), [ii(8, 8)]);
 
-		assert_gaps_trimmed(basic(), ii(i8::MIN, i8::MAX), [
-			ei(4, 5),
-			ee(7, 14),
-			ii(16, i8::MAX),
-		]);
+		assert_gaps_trimmed(
+			basic(),
+			ii(i8::MIN, i8::MAX),
+			[ei(4, 5), ee(7, 14), ii(16, i8::MAX)],
+		);
 		assert_eq!(
 			NoditMap::from_slice_strict([(ii(i8::MIN, i8::MAX), false)])
 				.unwrap()
@@ -1993,12 +2042,17 @@ mod tests {
 
 	#[test]
 	fn insert_merge_overlapping_tests() {
-		assert_insert_merge_overlapping(basic(), (ii(0, 2), true), ui(4), [
-			(ui(4), true),
-			(ee(5, 7), true),
-			(ii(7, 7), false),
-			(ie(14, 16), true),
-		]);
+		assert_insert_merge_overlapping(
+			basic(),
+			(ii(0, 2), true),
+			ui(4),
+			[
+				(ui(4), true),
+				(ee(5, 7), true),
+				(ii(7, 7), false),
+				(ie(14, 16), true),
+			],
+		);
 		assert_insert_merge_overlapping(
 			basic(),
 			(ie(14, 16), false),
@@ -2027,10 +2081,12 @@ mod tests {
 				(ii(14, 18), true),
 			],
 		);
-		assert_insert_merge_overlapping(basic(), (uu(), false), uu(), [(
+		assert_insert_merge_overlapping(
+			basic(),
+			(uu(), false),
 			uu(),
-			false,
-		)]);
+			[(uu(), false)],
+		);
 	}
 	fn assert_insert_merge_overlapping<const N: usize>(
 		mut before: NoditMap<i8, Interval<i8>, bool>,
@@ -2190,7 +2246,9 @@ mod tests {
 								!con(*b, x) && !con(*i, x) && con(*a, x)
 							}
 						}
-						(true, true) => !con(*b, x) && con(*i, x) && !con(*a, x),
+						(true, true) => {
+							!con(*b, x) && con(*i, x) && !con(*a, x)
+						}
 					};
 
 					if !invariant {

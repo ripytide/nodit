@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `pop_first()` and `pop_last()` to `NoditMap`, `NoditSet`, and
   `ZosditMap` to remove and return the first or last entry.
 
+## Changed
+
+- Updated to the Rust 2024 edition and declared a minimum supported Rust version
+  of 1.100, which is required by `smallvec`.
+
 ## 0.10.3 - 2026-12-28
 
 ## Fixed

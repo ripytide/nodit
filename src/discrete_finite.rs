@@ -6,7 +6,7 @@
 /// discrete-ness and finite-ness.
 pub trait DiscreteFinite {
 	/// The minimum value of the type.
-    fn min_value() -> Self;
+	fn min_value() -> Self;
 	/// The maximum value of the type.
 	fn max_value() -> Self;
 
