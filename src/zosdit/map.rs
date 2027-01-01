@@ -178,15 +178,20 @@ where
 	/// ```
 	pub fn pop_first(&mut self) -> Option<(K, V)> {
 		let mut entry = self.inner.first_entry()?;
-		let (key, value) = if entry.get().len() <= 1 {
+
+		assert_ne!(entry.get().len(), 0);
+
+		let (key, value) = if entry.get().len() == 1 {
 			let (key, mut value_store) = entry.remove_entry();
-			(key, value_store.pop()?)
+			(key, value_store.remove(0))
 		} else {
 			let key = entry.key().clone();
 			let value = entry.get_mut().remove(0);
 			(key, value)
 		};
+
 		self.len -= 1;
+
 		Some((key, value))
 	}
 
@@ -215,15 +220,20 @@ where
 	/// ```
 	pub fn pop_last(&mut self) -> Option<(K, V)> {
 		let mut entry = self.inner.last_entry()?;
-		let (key, value) = if entry.get().len() <= 1 {
+
+		assert_ne!(entry.get().len(), 0);
+
+		let (key, value) = if entry.get().len() == 1 {
 			let (key, mut value_store) = entry.remove_entry();
-			(key, value_store.pop()?)
+			(key, value_store.pop().unwrap())
 		} else {
 			let key = entry.key().clone();
-			let value = entry.get_mut().pop()?;
+			let value = entry.get_mut().pop().unwrap();
 			(key, value)
 		};
+
 		self.len -= 1;
+
 		Some((key, value))
 	}
 
