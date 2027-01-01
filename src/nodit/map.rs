@@ -3,10 +3,10 @@
 use alloc::vec::Vec;
 use core::marker::PhantomData;
 
+use btree_monstrousity::BTreeMap;
 use btree_monstrousity::btree_map::{
 	IntoIter as BTreeMapIntoIter, SearchBoundCustom,
 };
-use btree_monstrousity::BTreeMap;
 use itertools::Itertools;
 
 use crate::utils::{
@@ -1393,6 +1393,56 @@ impl<I, K, V> NoditMap<I, K, V> {
 	pub fn last_key_value(&self) -> Option<(&K, &V)> {
 		self.inner.last_key_value()
 	}
+
+	/// Removes and returns the first entry in the map, if any.
+	///
+	/// The key of this entry is the minimum interval in the map.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ie;
+	/// use nodit::NoditMap;
+	///
+	/// let mut map = NoditMap::from_slice_strict([
+	/// 	(ie(1, 4), false),
+	/// 	(ie(4, 8), true),
+	/// 	(ie(8, 100), false),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_first(), Some((ie(1, 4), false)));
+	/// assert_eq!(map.pop_first(), Some((ie(4, 8), true)));
+	/// assert_eq!(map.pop_first(), Some((ie(8, 100), false)));
+	/// assert_eq!(map.pop_first(), None);
+	/// ```
+	pub fn pop_first(&mut self) -> Option<(K, V)> {
+		self.inner.pop_first()
+	}
+
+	/// Removes and returns the last entry in the map, if any.
+	///
+	/// The key of this entry is the maximum interval in the map.
+	///
+	/// # Examples
+	/// ```
+	/// use nodit::interval::ie;
+	/// use nodit::NoditMap;
+	///
+	/// let mut map = NoditMap::from_slice_strict([
+	/// 	(ie(1, 4), false),
+	/// 	(ie(4, 8), true),
+	/// 	(ie(8, 100), false),
+	/// ])
+	/// .unwrap();
+	///
+	/// assert_eq!(map.pop_last(), Some((ie(8, 100), false)));
+	/// assert_eq!(map.pop_last(), Some((ie(4, 8), true)));
+	/// assert_eq!(map.pop_last(), Some((ie(1, 4), false)));
+	/// assert_eq!(map.pop_last(), None);
+	/// ```
+	pub fn pop_last(&mut self) -> Option<(K, V)> {
+		self.inner.pop_last()
+	}
 }
 
 // Trait Impls ==========================
@@ -1525,7 +1575,7 @@ mod tests {
 
 	use super::*;
 	use crate::interval::{ee, ei, ie, ii, iu, ue, ui, uu};
-	use crate::utils::{config, contains_point, Config, CutResult};
+	use crate::utils::{Config, CutResult, config, contains_point};
 
 	//only every other number to allow mathematical_overlapping_definition
 	//to test between bounds in finite using smaller intervalled finite
@@ -1572,18 +1622,13 @@ mod tests {
 			Err(OverlapError { value: true }),
 			basic_slice(),
 		);
-		assert_insert_strict(
-			basic(),
+		assert_insert_strict(basic(), (ei(4, 5), true), Ok(()), [
+			(ui(4), false),
 			(ei(4, 5), true),
-			Ok(()),
-			[
-				(ui(4), false),
-				(ei(4, 5), true),
-				(ee(5, 7), true),
-				(ii(7, 7), false),
-				(ie(14, 16), true),
-			],
-		);
+			(ee(5, 7), true),
+			(ii(7, 7), false),
+			(ie(14, 16), true),
+		]);
 	}
 	fn assert_insert_strict<const N: usize>(
 		mut before: NoditMap<i8, Interval<i8>, bool>,
@@ -1718,17 +1763,12 @@ mod tests {
 
 	#[test]
 	fn cut_tests() {
-		assert_cut(
-			basic(),
-			ii(50, 60),
-			[],
-			[
-				(ui(4), false),
-				(ee(5, 7), true),
-				(ii(7, 7), false),
-				(ie(14, 16), true),
-			],
-		);
+		assert_cut(basic(), ii(50, 60), [], [
+			(ui(4), false),
+			(ee(5, 7), true),
+			(ii(7, 7), false),
+			(ie(14, 16), true),
+		]);
 		assert_cut(
 			basic(),
 			uu(),
@@ -1740,12 +1780,10 @@ mod tests {
 			],
 			[],
 		);
-		assert_cut(
-			basic(),
-			ui(6),
-			[(ui(4), false), (ei(5, 6), true)],
-			[(ii(7, 7), false), (ie(14, 16), true)],
-		);
+		assert_cut(basic(), ui(6), [(ui(4), false), (ei(5, 6), true)], [
+			(ii(7, 7), false),
+			(ie(14, 16), true),
+		]);
 		assert_cut(
 			basic(),
 			iu(6),
@@ -1768,11 +1806,11 @@ mod tests {
 		assert_gaps_untrimmed(basic(), ii(50, 60), [iu(16)]);
 		assert_gaps_untrimmed(basic(), iu(50), [iu(16)]);
 		assert_gaps_untrimmed(basic(), ee(3, 16), [ei(4, 5), ee(7, 14)]);
-		assert_gaps_untrimmed(
-			basic(),
-			ei(3, 16),
-			[ei(4, 5), ee(7, 14), iu(16)],
-		);
+		assert_gaps_untrimmed(basic(), ei(3, 16), [
+			ei(4, 5),
+			ee(7, 14),
+			iu(16),
+		]);
 		assert_gaps_untrimmed(basic(), ue(5), []);
 		assert_gaps_untrimmed(basic(), ui(3), []);
 		assert_gaps_untrimmed(basic(), ii(5, 5), [ii(5, 5)]);
@@ -1780,11 +1818,11 @@ mod tests {
 		assert_gaps_untrimmed(basic(), ii(7, 7), []);
 		assert_gaps_untrimmed(basic(), ii(8, 8), [ii(8, 13)]);
 
-		assert_gaps_untrimmed(
-			basic(),
-			ii(i8::MIN, i8::MAX),
-			[ei(4, 5), ee(7, 14), ii(16, i8::MAX)],
-		);
+		assert_gaps_untrimmed(basic(), ii(i8::MIN, i8::MAX), [
+			ei(4, 5),
+			ee(7, 14),
+			ii(16, i8::MAX),
+		]);
 		assert_eq!(
 			NoditMap::from_slice_strict([(ii(i8::MIN, i8::MAX), false)])
 				.unwrap()
@@ -1806,11 +1844,11 @@ mod tests {
 		assert_gaps_trimmed(basic(), ii(50, 60), [ii(50, 60)]);
 		assert_gaps_trimmed(basic(), iu(50), [iu(50)]);
 		assert_gaps_trimmed(basic(), ee(3, 16), [ei(4, 5), ee(7, 14)]);
-		assert_gaps_trimmed(
-			basic(),
-			ei(3, 16),
-			[ei(4, 5), ee(7, 14), ii(16, 16)],
-		);
+		assert_gaps_trimmed(basic(), ei(3, 16), [
+			ei(4, 5),
+			ee(7, 14),
+			ii(16, 16),
+		]);
 		assert_gaps_trimmed(basic(), ue(5), []);
 		assert_gaps_trimmed(basic(), ui(3), []);
 		assert_gaps_trimmed(basic(), ii(5, 5), [ii(5, 5)]);
@@ -1818,11 +1856,11 @@ mod tests {
 		assert_gaps_trimmed(basic(), ii(7, 7), []);
 		assert_gaps_trimmed(basic(), ii(8, 8), [ii(8, 8)]);
 
-		assert_gaps_trimmed(
-			basic(),
-			ii(i8::MIN, i8::MAX),
-			[ei(4, 5), ee(7, 14), ii(16, i8::MAX)],
-		);
+		assert_gaps_trimmed(basic(), ii(i8::MIN, i8::MAX), [
+			ei(4, 5),
+			ee(7, 14),
+			ii(16, i8::MAX),
+		]);
 		assert_eq!(
 			NoditMap::from_slice_strict([(ii(i8::MIN, i8::MAX), false)])
 				.unwrap()
@@ -1955,17 +1993,12 @@ mod tests {
 
 	#[test]
 	fn insert_merge_overlapping_tests() {
-		assert_insert_merge_overlapping(
-			basic(),
-			(ii(0, 2), true),
-			ui(4),
-			[
-				(ui(4), true),
-				(ee(5, 7), true),
-				(ii(7, 7), false),
-				(ie(14, 16), true),
-			],
-		);
+		assert_insert_merge_overlapping(basic(), (ii(0, 2), true), ui(4), [
+			(ui(4), true),
+			(ee(5, 7), true),
+			(ii(7, 7), false),
+			(ie(14, 16), true),
+		]);
 		assert_insert_merge_overlapping(
 			basic(),
 			(ie(14, 16), false),
@@ -1994,12 +2027,10 @@ mod tests {
 				(ii(14, 18), true),
 			],
 		);
-		assert_insert_merge_overlapping(
-			basic(),
-			(uu(), false),
+		assert_insert_merge_overlapping(basic(), (uu(), false), uu(), [(
 			uu(),
-			[(uu(), false)],
-		);
+			false,
+		)]);
 	}
 	fn assert_insert_merge_overlapping<const N: usize>(
 		mut before: NoditMap<i8, Interval<i8>, bool>,
@@ -2230,6 +2261,22 @@ mod tests {
 		let input = Interval { start: 5, end: 10 };
 		assert_eq!(input.translate(3), Interval { start: 8, end: 13 });
 		assert_eq!(input.translate(-2), Interval { start: 3, end: 8 });
+	}
+
+	#[test]
+	fn pop_first_and_pop_last_tests() {
+		let mut empty: NoditMap<i8, Interval<i8>, bool> = NoditMap::new();
+		assert_eq!(empty.pop_first(), None);
+		assert_eq!(empty.pop_last(), None);
+
+		let mut map = basic();
+		assert_eq!(map.pop_first(), Some((ui(4), false)));
+		assert_eq!(map.pop_last(), Some((ie(14, 16), true)));
+		assert_eq!(map.pop_first(), Some((ee(5, 7), true)));
+		assert_eq!(map.pop_last(), Some((ii(7, 7), false)));
+		assert_eq!(map.pop_first(), None);
+		assert_eq!(map.pop_last(), None);
+		assert!(map.is_empty());
 	}
 
 	// Test Helper Functions

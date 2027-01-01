@@ -177,6 +177,14 @@ impl<I, K> NoditSet<I, K> {
 	pub fn last(&self) -> Option<&K> {
 		self.inner.last_key_value().map(first)
 	}
+	/// See [`NoditMap::pop_first()`] for more details.
+	pub fn pop_first(&mut self) -> Option<K> {
+		self.inner.pop_first().map(first)
+	}
+	/// See [`NoditMap::pop_last()`] for more details.
+	pub fn pop_last(&mut self) -> Option<K> {
+		self.inner.pop_last().map(first)
+	}
 }
 
 // Helper Functions ==========================
