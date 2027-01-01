@@ -8,7 +8,7 @@
 
 use core::ops::{Bound, Range, RangeBounds, RangeInclusive};
 
-use crate::utils::{invalid_interval_panic, sorted_config, SortedConfig};
+use crate::utils::{SortedConfig, invalid_interval_panic, sorted_config};
 use crate::{IntervalType, PointType};
 
 /// An inclusive interval, only valid intervals can be constructed.
@@ -176,7 +176,10 @@ pub fn ui<I>(end: I) -> Interval<I>
 where
 	I: PointType,
 {
-	let interval = Interval { start: I::min_value(), end };
+	let interval = Interval {
+		start: I::min_value(),
+		end,
+	};
 
 	invalid_interval_panic(&interval);
 
@@ -233,7 +236,10 @@ pub fn iu<I>(start: I) -> Interval<I>
 where
 	I: PointType,
 {
-	let interval = Interval { start, end: I::max_value() };
+	let interval = Interval {
+		start,
+		end: I::max_value(),
+	};
 
 	invalid_interval_panic(&interval);
 
@@ -393,8 +399,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// assert_eq!(ii(3, 4).start(), &3);
 	/// assert_eq!(ii(4, 5).start(), &4);
@@ -405,8 +411,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ei, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ei, ii};
 	///
 	/// assert_eq!(ii(3, 4).end(), &4);
 	/// assert_eq!(ii(4, 5).end(), &5);
@@ -418,8 +424,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// assert_eq!(ii(4, 5).contains_point(&3), false);
 	/// assert_eq!(ii(4, 5).contains_point(&4), true);
@@ -439,8 +445,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// assert_eq!(ii(4, 5).contains_interval(&ii(4, 4)), true);
 	/// assert_eq!(ii(4, 5).contains_interval(&ii(5, 5)), true);
@@ -461,8 +467,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// assert_eq!(ii(4, 4).is_valid(), true);
 	/// assert_eq!(ii(4, 5).is_valid(), true);
@@ -479,8 +485,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ie, ii};
 	///
 	/// assert_eq!(ii(4, 4).is_singular(), true);
 	/// assert_eq!(ii(4, 5).is_singular(), false);
@@ -497,8 +503,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ee, ie, ii};
 	///
 	/// assert_eq!(ii(4, 6).intersection(&ie(6, 8)), Some(ii(6, 6)));
 	/// assert_eq!(ii(4, 6).intersection(&ee(6, 8)), None);
@@ -509,7 +515,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 		Q: IntervalType<I>,
 		Self: From<Interval<I>>,
 	{
-		let intersect_start = I::max(self.start().clone(), other.start().clone());
+		let intersect_start =
+			I::max(self.start().clone(), other.start().clone());
 		let intersect_end = I::min(self.end().clone(), other.end().clone());
 		if intersect_start <= intersect_end {
 			Some(Self::from(Interval {
@@ -525,8 +532,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ee, ie, ii};
 	///
 	/// assert_eq!(ii(4, 6).overlaps(&ii(6, 8)), true);
 	/// assert_eq!(ii(4, 6).overlaps(&ii(8, 10)), false);
@@ -537,7 +544,7 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 		Q: IntervalType<I>,
 	{
 		!matches!(
-			sorted_config( (*self).clone(), (*other).clone()),
+			sorted_config((*self).clone(), (*other).clone()),
 			SortedConfig::NonOverlapping(_, _)
 		)
 	}
@@ -546,8 +553,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ee, ie, ii};
 	///
 	/// assert_eq!(ii(4, 6).translate(8), ii(12, 14));
 	/// assert_eq!(ee(4, 6).translate(-4), ee(0, 2));
@@ -568,8 +575,8 @@ pub trait InclusiveInterval<I>: Clone + From<Interval<I>> {
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ei, ie, ii};
 	/// use nodit::InclusiveInterval;
+	/// use nodit::interval::{ee, ei, ie, ii};
 	///
 	/// assert_eq!(ii(4, 6).width(), 2);
 	/// assert_eq!(ie(4, 6).width(), 1);

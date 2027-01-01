@@ -9,16 +9,16 @@ use alloc::vec::Vec;
 use core::cmp::Ordering;
 use core::marker::PhantomData;
 
-use btree_monstrousity::btree_map::SearchBoundCustom;
 use btree_monstrousity::BTreeMap;
+use btree_monstrousity::btree_map::SearchBoundCustom;
 use smallvec::SmallVec;
 
+#[cfg(doc)]
+use crate::NoditMap;
 use crate::utils::{
 	cut_interval, exclusive_comp_generator, inclusive_comp_generator,
 	invalid_interval_panic,
 };
-#[cfg(doc)]
-use crate::NoditMap;
 use crate::{IntervalType, PointType};
 
 type ValueStore<V> = SmallVec<V, 2>;
@@ -42,8 +42,8 @@ type ValueStore<V> = SmallVec<V, 2>;
 ///
 /// # Examples
 /// ```
-/// use nodit::interval::ie;
 /// use nodit::ZosditMap;
+/// use nodit::interval::ie;
 ///
 /// // Make a map of intervals to booleans
 /// let mut map = ZosditMap::from_slice_strict_back([
@@ -161,8 +161,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 0), -2),
@@ -203,8 +203,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 4), -2),
@@ -242,8 +242,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let map = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 4), -2),
@@ -280,8 +280,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 4), -2),
@@ -318,18 +318,18 @@ where
 			cursor.move_prev();
 		}
 
-		if let Some((key, value)) = cursor.key_value_mut() {
-			if key.contains_point(point) {
-				let last = value.pop().unwrap();
+		if let Some((key, value)) = cursor.key_value_mut()
+			&& key.contains_point(point)
+		{
+			let last = value.pop().unwrap();
 
-				if value.is_empty() {
-					cursor.remove_current();
-				}
-
-				self.len -= 1;
-
-				return Some(last);
+			if value.is_empty() {
+				cursor.remove_current();
 			}
+
+			self.len -= 1;
+
+			return Some(last);
 		}
 
 		None
@@ -352,8 +352,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = ZosditMap::new();
 	///
@@ -423,8 +423,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ii;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = ZosditMap::new();
 	///
@@ -475,8 +475,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ii};
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::{ee, ii};
 	///
 	/// let mut base = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 4), -2),
@@ -506,7 +506,10 @@ where
 	/// assert_eq!(base.len(), 2);
 	/// assert_eq!(base, after_cut);
 	/// ```
-	pub fn cut<Q>(&mut self, interval: Q) -> impl Iterator<Item = (K, V)>
+	pub fn cut<Q>(
+		&mut self,
+		interval: Q,
+	) -> impl Iterator<Item = (K, V)> + use<I, K, V, Q>
 	where
 		Q: IntervalType<I>,
 		V: Clone,
@@ -578,11 +581,9 @@ where
 			}
 
 			self.len -= value_store.len();
-			result.extend(
-				value_store.into_iter().map(|value| {
-					(K::from(cut_result.inside_cut.clone().unwrap()), value)
-				}),
-			);
+			result.extend(value_store.into_iter().map(|value| {
+				(K::from(cut_result.inside_cut.clone().unwrap()), value)
+			}));
 		}
 
 		result.into_iter()
@@ -601,8 +602,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::{ee, ii};
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::{ee, ii};
 	///
 	/// let mut base = ZosditMap::from_slice_strict_back([
 	/// 	(ii(0, 4), -2),
@@ -646,8 +647,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = ZosditMap::from_slice_strict_back([
 	/// 	(ie(1, 4), -2),
@@ -683,8 +684,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let map = ZosditMap::from_slice_strict_back([
 	/// 	(ie(1, 4), -2),
@@ -713,8 +714,8 @@ where
 	///
 	/// # Examples
 	/// ```
-	/// use nodit::interval::ie;
 	/// use nodit::ZosditMap;
+	/// use nodit::interval::ie;
 	///
 	/// let slice = [(ie(1, 4), -2), (ie(4, 8), -4), (ie(8, 100), -6)];
 	///
@@ -757,7 +758,9 @@ where
 
 	fn into_iter(self) -> Self::IntoIter {
 		Box::new(self.inner.into_iter().flat_map(|(interval, value_store)| {
-			value_store.into_iter().map(move |value| (interval.clone(), value))
+			value_store
+				.into_iter()
+				.map(move |value| (interval.clone(), value))
 		}))
 	}
 }

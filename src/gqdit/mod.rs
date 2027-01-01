@@ -49,8 +49,8 @@ impl<D> IdType for D where D: Eq + Ord + Copy {}
 /// ```
 /// use std::collections::BTreeSet;
 ///
-/// use nodit::interval::{ii, iu};
 /// use nodit::Gqdit;
+/// use nodit::interval::{ii, iu};
 ///
 /// let mut map = Gqdit::new();
 ///
@@ -104,8 +104,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::{ii, iu};
 	/// use nodit::Gqdit;
+	/// use nodit::interval::{ii, iu};
 	///
 	/// let mut map = Gqdit::new();
 	///
@@ -155,8 +155,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::{ii, iu};
 	/// use nodit::Gqdit;
+	/// use nodit::interval::{ii, iu};
 	///
 	/// let mut map = Gqdit::new();
 	///
@@ -202,11 +202,12 @@ where
 		let mut right_gap =
 			self.expand_gaps_at_point_right(identifier, interval.end());
 		//if they refer to the save gap then merge them
-		if let (Some(left), Some(right)) = (left_gap.as_mut(), right_gap.clone()) {
-			if overlaps_ordered(left, &right) {
-				*left = K::from(merge_ordered(left, &right));
-				right_gap = None;
-			}
+		if let (Some(left), Some(right)) =
+			(left_gap.as_mut(), right_gap.clone())
+			&& overlaps_ordered(left, &right)
+		{
+			*left = K::from(merge_ordered(left, &right));
+			right_gap = None;
 		}
 
 		//then we need to chain these iterators together and
@@ -235,8 +236,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::{ii, iu};
 	/// use nodit::Gqdit;
+	/// use nodit::interval::{ii, iu};
 	///
 	/// let mut map = Gqdit::new();
 	///
@@ -293,8 +294,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::{ii, iu};
 	/// use nodit::Gqdit;
+	/// use nodit::interval::{ii, iu};
 	///
 	/// let mut map = Gqdit::new();
 	///
@@ -358,8 +359,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::ii;
 	/// use nodit::Gqdit;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = Gqdit::new();
 	///
@@ -409,8 +410,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::ii;
 	/// use nodit::Gqdit;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = Gqdit::new();
 	/// map.insert(BTreeSet::from([0_u8]), &ii(0, 4));
@@ -435,8 +436,8 @@ where
 	/// ```
 	/// use std::collections::BTreeSet;
 	///
-	/// use nodit::interval::ii;
 	/// use nodit::Gqdit;
+	/// use nodit::interval::ii;
 	///
 	/// let mut map = Gqdit::new();
 	/// map.insert(BTreeSet::from([0_u8]), &ii(2, 6));
@@ -455,7 +456,11 @@ where
 			.unwrap_or(BTreeSet::new())
 	}
 
-	fn expand_gaps_at_point_right(&self, identifier: D, point: &I) -> Option<K> {
+	fn expand_gaps_at_point_right(
+		&self,
+		identifier: D,
+		point: &I,
+	) -> Option<K> {
 		let overlapping_right = self.inner.overlapping(&iu(point.clone()));
 
 		overlapping_right
